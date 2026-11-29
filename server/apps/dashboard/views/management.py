@@ -172,8 +172,8 @@ class DepartmentSubjectLinkAPIView(APIView):
         send data for dropdow
         '''
 
-        departments = list(Department.objects.all())
-        subjects = list(Subject.objects.all())
+        departments = list(Department.objects.values("id", "name"))
+        subjects = list(Subject.objects.values("id", "name"))
 
         return Response({
             "departments": departments,
