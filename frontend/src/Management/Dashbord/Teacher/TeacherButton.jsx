@@ -1,13 +1,35 @@
 import Button from "@mui/material/Button";
+import Alert from "@mui/material/Alert";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import client from "../../../utils/client";
 
 export default function TeacherButton() {
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleAddTeacher = async () => {
+    setIsLoading(true);
+    setErrorMessage("");
+
+    try {
+      const { data } = await client.get("dashboard/management/map_sub_dept/");
+      navigate("/management/teachers/add", { state: data });
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.detail ||
+          error.message ||
+          "Unable to load departments and subjects.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const btnSx = {
     width: "340px",
     height: "72px",
-    borderRadius: "18px",
     boxShadow: "none",
     fontWeight: 600,
   };
@@ -17,12 +39,19 @@ export default function TeacherButton() {
       <div className="mb-4">
         <Button
           variant="contained"
-          onClick={() => navigate("/management/teachers/add")}
+          onClick={handleAddTeacher}
+          disabled={isLoading}
           sx={btnSx}
         >
-          ADD Teacher
+          {isLoading ? "Loading..." : "ADD Teacher"}
         </Button>
       </div>
+
+      {errorMessage && (
+        <Alert severity="error" className="mb-4">
+          {errorMessage}
+        </Alert>
+      )}
 
       <div className="mb-4">
         <Button

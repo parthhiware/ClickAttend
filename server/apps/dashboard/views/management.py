@@ -47,9 +47,12 @@ class UsersManagingAPIView(APIView):
                 departments = list(Department.objects.values("id", "name"))
                 subjects = list(Subject.objects.values("id", "name"))
                 return Response({
+                    "teacher_id": teacher.id,
                     "name": teacher.name,
                     "email": teacher.user.email,
-                    "departmets": departments,
+                    "department_name": teacher.department.name,
+                    "subject_names": subjects,
+                    "departments": departments,
                     "subjects": subjects
                 }, status=status.HTTP_200_OK)          
              
@@ -185,8 +188,17 @@ class UsersManagingAPIView(APIView):
                     status=status.HTTP_200_OK
                     )
             
-            elif request.data['role'] == "TEACHER":
-                teacher = Teacher.objects.get(teacher_id=request.data['id'])
+            elif request.data.get('role') == "TEACHER":
+                email = request.data.get('email')
+                if not email:
+                    raise ValidationError({
+                        "email": "Teacher email is required"
+                    })
+
+                teacher = get_object_or_404(
+                    Teacher.objects.select_related('user'),
+                    user__email=email
+                )
                 teacher.user.delete()
                 return Response(
                     {
