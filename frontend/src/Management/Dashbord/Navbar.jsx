@@ -21,6 +21,11 @@ function Navbar() {
 
           <ul className="nav flex-column p-2 gap-1">
             <li className="nav-item border-bottom">
+              <NavLink className="nav-link" to="/management/dept-subject">
+                Dept-Subject
+              </NavLink>
+            </li>
+            <li className="nav-item border-bottom">
               <NavLink className="nav-link" to="/management/students">
                 Students
               </NavLink>
@@ -28,11 +33,6 @@ function Navbar() {
             <li className="nav-item border-bottom">
               <NavLink className="nav-link" to="/management/teachers">
                 Teachers
-              </NavLink>
-            </li>
-            <li className="nav-item border-bottom">
-              <NavLink className="nav-link" to="/management/dept-subject">
-                Dept-Subject
               </NavLink>
             </li>
           </ul>

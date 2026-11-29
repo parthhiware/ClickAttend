@@ -7,6 +7,7 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import { useLocation } from "react-router-dom";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -21,17 +22,6 @@ const MenuProps = {
   },
 };
 
-const subjects = [
-  "Mathematics",
-  "Physics",
-  "Chemistry",
-  "Computer Science",
-  "Data Structures",
-  "Operating Systems",
-  "Database Management",
-  "Computer Networks",
-];
-
 function getStyles(subject, selectedSubjects, theme) {
   return {
     fontWeight: selectedSubjects.includes(subject)
@@ -42,7 +32,15 @@ function getStyles(subject, selectedSubjects, theme) {
 
 export default function AddStudent() {
   const theme = useTheme();
+  const { state } = useLocation();
+  const departments = Array.isArray(state?.departments) ? state.departments : [];
+  const subjects = Array.isArray(state?.subjects) ? state.subjects : [];
+  const [selectedDepartment, setSelectedDepartment] = React.useState("");
   const [selectedSubjects, setSelectedSubjects] = React.useState([]);
+
+  const handleDepartmentChange = (event) => {
+    setSelectedDepartment(event.target.value);
+  };
 
   const handleSubjectChange = (event) => {
     const {
@@ -67,11 +65,22 @@ export default function AddStudent() {
         <TextField id="outlined-basic" label="PRN" variant="outlined" />
       </div>
       <div className="mb-3">
-        <TextField
-          id="outlined-basic"
-          label="Student Department"
-          variant="outlined"
-        />
+        <FormControl sx={{ width: 223 }}>
+          <InputLabel id="student-department-label">Student Department</InputLabel>
+          <Select
+            labelId="student-department-label"
+            id="student-department"
+            value={selectedDepartment}
+            label="Student Department"
+            onChange={handleDepartmentChange}
+          >
+            {departments.map((department) => (
+              <MenuItem key={department.id} value={department.name}>
+                {department.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
       </div>
       <div className="mb-3">
         <FormControl sx={{ width: 223 }}>
@@ -87,11 +96,11 @@ export default function AddStudent() {
           >
             {subjects.map((subject) => (
               <MenuItem
-                key={subject}
-                value={subject}
-                style={getStyles(subject, selectedSubjects, theme)}
+                key={subject.id}
+                value={subject.name}
+                style={getStyles(subject.name, selectedSubjects, theme)}
               >
-                {subject}
+                {subject.name}
               </MenuItem>
             ))}
           </Select>
