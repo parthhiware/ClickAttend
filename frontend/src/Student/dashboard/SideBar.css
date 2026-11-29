@@ -1,0 +1,51 @@
+/* SideBar.css */
+.student-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease-in-out;
+}
+
+.student-sidebar.open {
+  transform: translateX(0);
+}
+
+@media (min-width: 768px) {
+  .student-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: none;
+  }
+}
+
+.sidebar-toggle-btn {
+  height: 60px;
+  width: 54px;
+  z-index: 1040;
+}
+
+.sidebar-backdrop {
+  z-index: 1045;
+}
+
+.sidebar-header {
+  height: 60px;
+}
+
+.sidebar-login-btn {
+  border: 1.5px solid #000000;
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.sidebar-login-btn:hover {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #ffffff;
+}

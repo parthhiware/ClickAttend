@@ -1,0 +1,18 @@
+/* NavBar.css */
+.app-navbar {
+  height: 60px;
+  padding-left: 58px;
+  padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+  .app-navbar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.app-navbar-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}

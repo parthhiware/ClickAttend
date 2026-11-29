@@ -1,0 +1,15 @@
+from django.urls import path
+from .views.management import UsersManagingAPIView, AddDepartmentAndSubjectsAPIView, DepartmentSubjectLinkAPIView
+from .views.teacher import StudentsManagingAPIView, StudentsAttendanceMarkingAPIView, StudentDetailsAPIView
+from .views.student import IndividualSubjectsAttendanceAPIView
+
+urlpatterns = [
+    path("management/edit_users", UsersManagingAPIView.as_view(), name="student_crud"),
+    path("teacher/student_details",StudentDetailsAPIView.as_view(),name="view_attendance"),
+    path("teacher/<int:student_id>/edit_student", StudentsManagingAPIView.as_view(), name="teacher_crud"),
+    path("teacher/mark_student_attendance", StudentsAttendanceMarkingAPIView.as_view(), name="mark_student_attendance"),
+    path("student/", IndividualSubjectsAttendanceAPIView.as_view(), name="subject_subject_wise_attendance"),
+    path("management/add_sub_dept/", AddDepartmentAndSubjectsAPIView.as_view(), name="add_sub_dept"),
+    path("management/map_sub_dept/", DepartmentSubjectLinkAPIView.as_view(), name="map_sub_dept"),
+]
+

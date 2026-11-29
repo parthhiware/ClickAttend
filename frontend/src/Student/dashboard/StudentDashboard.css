@@ -1,0 +1,35 @@
+.student-dashboard-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+  grid-template-areas:
+    "sidebar navbar"
+    "sidebar content";
+}
+
+.student-dashboard-layout > .student-sidebar {
+  grid-area: sidebar;
+}
+
+.student-dashboard-layout > .app-navbar {
+  grid-area: navbar;
+  min-width: 0;
+}
+
+.student-dashboard-layout > .student-report {
+  grid-area: content;
+  min-height: 0;
+}
+
+@media (max-width: 767.98px) {
+  .student-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "navbar"
+      "content";
+  }
+
+  .student-dashboard-layout > .student-sidebar {
+    grid-area: unset;
+  }
+}

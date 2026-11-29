@@ -1,0 +1,57 @@
+/* StudentRepo.css */
+.student-report {
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+@media (min-width: 768px) {
+  .student-report {
+    padding: 24px;
+  }
+}
+
+.student-report-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.student-info-card.MuiCard-root {
+  width: 100%;
+  border: 1.5px solid #dee2e6;
+  border-radius: 12px;
+  box-shadow: none;
+  margin-bottom: 20px;
+}
+
+.student-info-content.MuiCardContent-root {
+  padding: 16px 20px;
+}
+
+@media (min-width: 768px) {
+  .student-info-content.MuiCardContent-root {
+    padding: 20px 24px;
+  }
+}
+
+/* 1 full-width card per row on mobile, 2 on tablet, 3 on desktop */
+.attendance-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 576px) {
+  .attendance-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 992px) {
+  .attendance-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}

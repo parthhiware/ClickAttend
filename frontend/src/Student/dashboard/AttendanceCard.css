@@ -1,0 +1,34 @@
+/* AttendanceCard.css */
+.attendance-card.MuiCard-root {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid #dee2e6;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+
+.attendance-card.MuiCard-root:hover {
+  border-color: #adb5bd;
+}
+
+.attendance-card-content.MuiCardContent-root {
+  padding: 20px;
+}
+
+.attendance-card-subject.MuiTypography-root {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin-bottom: 6px;
+}
+
+.attendance-card-value.MuiTypography-root {
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.attendance-card-label.MuiTypography-root {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin: 0;
+}
