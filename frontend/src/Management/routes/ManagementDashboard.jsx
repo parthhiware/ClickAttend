@@ -8,7 +8,7 @@ import DeptSubRoute from "./DeptSubRoute";
 export default function ManagementDashboard() {
   return (
     <>
-      <Route path="/management" element={<Navigate to="/management/students" replace />} />
+      <Route path="/management" element={<Navigate to="/management/dept_subject" replace />} />
 
       <Route element={<Navbar />}>
         <Route path="/management/students/*" element={<StudentRoute />} />
