@@ -7,7 +7,6 @@ export default function DeptSubButton() {
   const btnSx = {
     width: "340px",
     height: "72px",
-    borderRadius: "18px",
     boxShadow: "none",
     fontWeight: 600,
   };
@@ -17,10 +16,24 @@ export default function DeptSubButton() {
       <div>
         <Button
           variant="contained"
-          onClick={() => navigate("/management/dept-subject/add")}
+          onClick={() => navigate("/management/dept-subject/add_dept")}
           sx={btnSx}
         >
-          ADD Depat-Sub
+          Add Department
+        </Button>
+        <Button
+          variant="contained"
+          onClick={() => navigate("/management/dept-subject/add_sub")}
+          sx={btnSx}
+        >
+          Add Subject
+        </Button>
+        <Button
+          variant="contained"
+          onClick={() => navigate("/management/dept-subject/map")}
+          sx={btnSx}
+        >
+          Map Depat-Sub
         </Button>
       </div>
     </div>
