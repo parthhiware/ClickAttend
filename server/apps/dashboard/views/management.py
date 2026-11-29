@@ -1,3 +1,5 @@
+from server.apps.dashboard.serializers import student, teacher
+
 from ..serializers.management import StudentRegisterSerializer, TeacherRegisterSerializer, StudentUpadateSerializer, TeacherUpadateSerializer
 from database.models import Student, Teacher, Department, Subject, DepartmentSubject
 from rest_framework.views import APIView
@@ -14,22 +16,43 @@ class UsersManagingAPIView(APIView):
 
     def get(self,request):
     
-            if request.data['role'] == "STUDENT":
-                roll_no = request.data['roll_no']
+            if request.query_params.get('role') == "STUDENT":
+                roll_no = request.query_params.get('roll_no')
     
-                student = Student.objects.get(
+                student = get_object_or_404(
+                    Student.objects.select_related('user'),
                     roll_no=roll_no
                 )
-                return Response({student})
-    
-            elif request.data['role'] == "TEACHER":
-                email = request.data['email']
-    
-                teacher = Teacher.objects.get(
-                    email=email
-                )
-                return Response({teacher})
 
+                departments = list(Department.objects.values("id", "name"))
+                subjects = list(Subject.objects.values("id", "name"))
+
+                return Response({
+                    "roll_no": student.roll_no,
+                    "name": student.name,
+                    "user_id": student.user_id,
+                    "email": student.user.email if student.user else None,
+                    "subject": subjects,
+                    "department": departments,
+                }, status=status.HTTP_200_OK)
+    
+            elif request.query_params.get('role') == "TEACHER":
+                email = request.query_params.get('email')
+    
+                teacher = get_object_or_404(
+                    Teacher.objects.select_related('user'),
+                    user__email=email
+                )
+
+                departments = list(Department.objects.values("id", "name"))
+                subjects = list(Subject.objects.values("id", "name"))
+                return Response({
+                    "name": teacher.name,
+                    "email": teacher.user.email,
+                    "departmets": departments,
+                    "subjects": subjects
+                }, status=status.HTTP_200_OK)          
+             
     def post(self, request):
         
         if request.data['role'] == "STUDENT":
@@ -145,9 +168,17 @@ class UsersManagingAPIView(APIView):
             
     def delete(self,request):
 
-            if request.data['role'] == "STUDENT":    
+            if request.data.get('role') == "STUDENT":
+                roll_no = request.data.get('roll_no')
+                if not roll_no or not str(roll_no).isdigit():
+                    raise ValidationError({
+                        "roll_no": "A valid PRN is required"
+                    })
 
-                student = Student.objects.get(student_id=request.data['id'])
+                student = get_object_or_404(
+                    Student.objects.select_related('user'),
+                    roll_no=roll_no
+                )
                 student.user.delete()
                 return Response(
                     {"message": "Student deleted successfully"},

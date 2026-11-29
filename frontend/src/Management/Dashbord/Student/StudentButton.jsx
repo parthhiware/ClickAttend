@@ -30,7 +30,6 @@ export default function StudentButton() {
   const btnSx = {
     width: "340px",
     height: "72px",
-    borderRadius: "18px",
     boxShadow: "none",
     fontWeight: 600,
   };

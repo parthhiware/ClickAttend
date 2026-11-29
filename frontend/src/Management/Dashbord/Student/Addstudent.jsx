@@ -7,7 +7,9 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import Alert from "@mui/material/Alert";
 import { useLocation } from "react-router-dom";
+import client from "../../../utils/client";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -35,8 +37,15 @@ export default function AddStudent() {
   const { state } = useLocation();
   const departments = Array.isArray(state?.departments) ? state.departments : [];
   const subjects = Array.isArray(state?.subjects) ? state.subjects : [];
+  const [studentName, setStudentName] = React.useState("");
+  const [prn, setPrn] = React.useState("");
   const [selectedDepartment, setSelectedDepartment] = React.useState("");
   const [selectedSubjects, setSelectedSubjects] = React.useState([]);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [errorMessage, setErrorMessage] = React.useState("");
+  const [successMessage, setSuccessMessage] = React.useState("");
 
   const handleDepartmentChange = (event) => {
     setSelectedDepartment(event.target.value);
@@ -51,18 +60,85 @@ export default function AddStudent() {
     );
   };
 
+  const handleAddStudent = async () => {
+    if (
+      !studentName.trim() ||
+      !prn.trim() ||
+      !selectedDepartment ||
+      selectedSubjects.length === 0 ||
+      !email.trim() ||
+      !password
+    ) {
+      setErrorMessage("Please complete all fields and select at least one subject.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      const { data } = await client.post("dashboard/management/edit_users", {
+        role: "STUDENT",
+        name: studentName.trim(),
+        roll_no: prn.trim(),
+        department_name: selectedDepartment,
+        subject_names: selectedSubjects,
+        email: email.trim(),
+        password,
+      });
+
+      setSuccessMessage(data.message || "Student added successfully.");
+      setStudentName("");
+      setPrn("");
+      setSelectedDepartment("");
+      setSelectedSubjects([]);
+      setEmail("");
+      setPassword("");
+    } catch (error) {
+      const responseData = error.response?.data;
+      const responseErrors =
+        responseData && typeof responseData === "object"
+          ? Object.values(responseData).flat()
+          : [];
+      const responseMessage =
+        typeof responseData === "string"
+          ? responseData
+          : responseData?.detail ||
+            responseData?.message ||
+            responseErrors.find((message) => typeof message === "string");
+      setErrorMessage(
+        typeof responseMessage === "string"
+          ? responseMessage
+          : error.message || "Unable to add student.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="d-flex flex-column align-items-center justify-content-center min-vh-100">
       <h2 className="mb-3">Add Student</h2>
       <div className="mb-3">
         <TextField
-          id="outlined-basic"
+          id="student-name"
           label="Student Name"
           variant="outlined"
+          value={studentName}
+          onChange={(event) => setStudentName(event.target.value)}
+          required
         />
       </div>
       <div className="mb-3">
-        <TextField id="outlined-basic" label="PRN" variant="outlined" />
+        <TextField
+          id="student-prn"
+          label="PRN"
+          variant="outlined"
+          value={prn}
+          onChange={(event) => setPrn(event.target.value)}
+          required
+        />
       </div>
       <div className="mb-3">
         <FormControl sx={{ width: 223 }}>
@@ -108,22 +184,46 @@ export default function AddStudent() {
       </div>
       <div className="mb-3">
         <TextField
-          id="outlined-basic"
+          id="student-email"
           label="Student Email"
           variant="outlined"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
         />
       </div>
       <div className="mb-4">
         <TextField
-          id="outlined-basic"
-          label="Student password"
+          id="student-password"
+          label="Student Password"
           variant="outlined"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
         />
       </div>
 
       <div className="d-flex justify-content-center">
-        <Button variant="contained">Add Student</Button>
+        <Button
+          variant="contained"
+          onClick={handleAddStudent}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Adding..." : "Add Student"}
+        </Button>
       </div>
+      {successMessage && (
+        <Alert severity="success" className="mt-3">
+          {successMessage}
+        </Alert>
+      )}
+      {errorMessage && (
+        <Alert severity="error" className="mt-3">
+          {errorMessage}
+        </Alert>
+      )}
     </div>
   );
 }
