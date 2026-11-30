@@ -12,8 +12,9 @@ from database.models import (
     Student,
     # StudentSubject,
     Subject,
-    # Teacher,
-    Semester
+    Teacher,
+    Semester,
+    TeacherSubject
 )
 from ..serializers.teacher import (
     AttendanceRecordSerializer,
@@ -214,3 +215,25 @@ class StudentDetailsAPIView(APIView):
         )
 
         return Response(records, status=status.HTTP_200_OK)
+
+    class SendTeacherDataAPIView(APIView):
+
+        permission_classes = [IsTeacher]
+
+        def get(self, request):
+
+            teacher = Teacher.objects.select_related("department").filter(user_id=user_id).first()
+
+            if not teacher:
+                return Response({"error": "Teacher not found"}, status=404)
+
+            subjects = list(
+                TeacherSubject.objects.filter(
+                    teacher=teacher,
+                    department_subject__department=teacher.department,
+                ).values_list("department_subject__subject__name", flat=True)
+            )
+
+            data = {teacher.department.name: subjects}
+            return Response(data, status=status.HTTP_200_OK)
+            
