@@ -7,8 +7,9 @@ import "./AttendanceCard.css";
 
 export default function AttendanceCard({
   subject = "Subject",
-  percentage = "85%",
-  label = "Attendance Percentage",
+  percentage = "0.00",
+  totalClasses = 0,
+  attendedClasses = 0,
 }) {
   return (
     <Card className="attendance-card">
@@ -16,11 +17,13 @@ export default function AttendanceCard({
         <Typography className="attendance-card-subject">
           {subject}
         </Typography>
-        <Typography variant="h5" component="div" className="attendance-card-value">
-          {percentage}
+        <Typography className="attendance-card-subject">
+          <p>Total classes : {totalClasses}</p>
+          <p>You attended : {attendedClasses}</p>
+          <p>Your attendance is :</p>
         </Typography>
-        <Typography className="attendance-card-label">
-          {label}
+        <Typography variant="h5" component="div" className="attendance-card-value">
+          {percentage}%
         </Typography>
       </CardContent>
     </Card>
