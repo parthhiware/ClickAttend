@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import {
+  Navigate,
   Route,
+  Routes,
   Outlet,
   useNavigate,
   useLocation,
@@ -97,7 +99,7 @@ function TeacherSheetRoute() {
       isLoadingTeacherData={isLoadingTeacherData}
       teacherDataError={teacherDataError}
       onMoreClick={(row, attendanceContext) =>
-        navigate("/teacher/more", {
+        navigate("/teacher/sheet/more", {
           state: {
             student: row,
             department: attendanceContext?.department,
@@ -118,18 +120,20 @@ function TeacherMorePage() {
       student={state?.student}
       department={state?.department}
       subject={state?.subject}
-      onClose={() => navigate("/teacher")}
+      onClose={() => navigate("/teacher/sheet")}
     />
   );
 }
 
 export default function TeacherDashboard() {
   return (
-    <Route element={<TeacherLayout />}>
-      <Route path="/teacher" element={<TeacherSheetRoute />}>
-        <Route path="more" element={<TeacherMorePage />} />
-        <Route path="edit" element={<Edit />} />
+    <Routes>
+      <Route element={<TeacherLayout />}>
+        <Route index element={<Navigate to="sheet" replace />} />
+        <Route path="sheet" element={<TeacherSheetRoute />} />
+        <Route path="sheet/more" element={<TeacherMorePage />} />
+        <Route path="sheet/edit" element={<Edit />} />
       </Route>
-    </Route>
+    </Routes>
   );
 }

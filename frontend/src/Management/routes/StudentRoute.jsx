@@ -5,7 +5,7 @@ import AddStudent from "../Dashbord/Student/Addstudent";
 import UpdateStudent from "../Dashbord/Student/UpdateStudent";
 import DeleteStudent from "../Dashbord/Student/DeleteStudent";
 
-export default function   StudentRoute() {
+export default function StudentRoute() {
   return (
     <Routes>
       <Route index element={<StudentButton />} />

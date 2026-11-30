@@ -17,7 +17,7 @@ export default function Buttons() {
       <div className="mb-4">
         <Button
           variant="contained"
-          onClick={() => navigate("/students/add")}
+          onClick={() => navigate("/management/students/add")}
           sx={btnSx}
         >
           ADD
@@ -27,7 +27,7 @@ export default function Buttons() {
       <div className="mb-4">
         <Button
           variant="contained"
-          onClick={() => navigate("/students/update")}
+          onClick={() => navigate("/management/students/update")}
           sx={btnSx}
         >
           UPDATE
@@ -37,7 +37,7 @@ export default function Buttons() {
       <div>
         <Button
           variant="contained"
-          onClick={() => navigate("/students/delete")}
+          onClick={() => navigate("/management/students/delete")}
           sx={btnSx}
         >
           DELETE
