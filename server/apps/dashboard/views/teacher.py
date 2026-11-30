@@ -36,7 +36,7 @@ class StudentsManagingAPIView(APIView):
 
     permission_classes = [IsTeacher]
 
-    def get(self, request):                                              
+    def get(self, request, student_id=None):
 
         department_name = request.query_params.get("department")
         subject_name = request.query_params.get("subject")
@@ -55,10 +55,10 @@ class StudentsManagingAPIView(APIView):
                 department_id=department.id,
                 subject_id=subject.id,
             )
-            session = AttendanceSession.objects.get(
+            session = AttendanceSession.objects.filter(
                 department_subject=department_subject_id,
                 date=date,
-            )
+            ).first()
         except ObjectDoesNotExist as exc:
             return Response(
                 {"error": str(exc)},
@@ -77,7 +77,13 @@ class StudentsManagingAPIView(APIView):
             .order_by("roll_no")
             .values("id", "name", "roll_no") # instead of creating seariliser i use values
             )
-            return Response({"students": students})
+            return Response(
+                {
+                    "department_id": department.id,
+                    "subject_id": subject.id,
+                    "students": students,
+                }
+            )
         
         
         students = Student.objects.filter(
@@ -109,14 +115,21 @@ class StudentsManagingAPIView(APIView):
             )
 
         serializer = StudentAttendanceSerializer(result, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "department_id": department.id,
+                "subject_id": subject.id,
+                "students": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
-    def patch(self, request,student_id):
+    def patch(self, request, student_id=None):
 
         if not student_id:
             return Response(
-                {"error": "student_id query parameter is required"},
+                {"error": "student_id is required"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -194,7 +207,7 @@ class StudentDetailsAPIView(APIView):
             subject_id=subject.id,
         )
 
-        current_sem = Semester.objects.get(is_active = True)
+        current_sem = Semester.objects.get(is_activate=True)
         start_date = current_sem.start
         end_date = current_sem.end
         
@@ -216,24 +229,26 @@ class StudentDetailsAPIView(APIView):
 
         return Response(records, status=status.HTTP_200_OK)
 
-    class SendTeacherDataAPIView(APIView):
+class SendTeacherDataAPIView(APIView):
 
-        permission_classes = [IsTeacher]
+    permission_classes = [IsTeacher]
 
-        def get(self, request):
+    def get(self, request):
 
-            teacher = Teacher.objects.select_related("department").filter(user_id=user_id).first()
+        user_id = request.user.id
 
-            if not teacher:
-                return Response({"error": "Teacher not found"}, status=404)
+        teacher = Teacher.objects.select_related("department").filter(user_id=user_id).first()
 
-            subjects = list(
-                TeacherSubject.objects.filter(
-                    teacher=teacher,
-                    department_subject__department=teacher.department,
-                ).values_list("department_subject__subject__name", flat=True)
-            )
+        if not teacher:
+            return Response({"error": "Teacher not found"}, status=404)
 
-            data = {teacher.department.name: subjects}
-            return Response(data, status=status.HTTP_200_OK)
+        subjects = list(
+            TeacherSubject.objects.filter(
+                teacher=teacher,
+                department_subject__department=teacher.department,
+            ).values_list("department_subject__subject__name", flat=True)
+        )
+
+        data = {teacher.department.name: subjects}
+        return Response(data, status=status.HTTP_200_OK)
             

@@ -84,9 +84,9 @@ class AttendanceRecordSerializer(serializers.ModelSerializer):
         )
 
         # find session 
-        session = AttendanceSession.objects.filter(
-            date = date,
-            department_subject = department_subject
+        session, _ = AttendanceSession.objects.get_or_create(
+            date=date,
+            department_subject=department_subject,
         )
         # create attendance record
         record = AttendanceRecord.objects.create(
