@@ -33,7 +33,6 @@ function TeacherMorePage() {
     <More
       student={state?.student}
       onClose={() => navigate("/teacher")}
-      onUpdate={(student) => navigate("/teacher/edit", { state: { student } })}
     />
   );
 }

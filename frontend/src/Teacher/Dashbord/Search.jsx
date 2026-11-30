@@ -36,7 +36,7 @@ const MyDatePicker = ({ input = {}, meta = {} }) => {
       <DatePicker
         selected={selectedDate}
         onChange={handleDateChange}
-        dateFormat="dd-MM-yyyy"
+        dateFormat="yyyy-MM-dd"
         placeholderText="Pick the Date"
         className="form-control form-control-sm"
       />
