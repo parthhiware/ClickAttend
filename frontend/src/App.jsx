@@ -11,8 +11,8 @@ function App() {
   return (
     <BrowserRouter>
       {/* <AuthProvider>
-        <Routes>
           <Route path="/login" element={<AuthPage />} />
+        <Routes>
           <Route path="student" element={<StudentDashboard />} />
           <Route path="teacher" element={<TeacherDashboard />} />
           <Route path="management" element={<ManagementDashboard />} />

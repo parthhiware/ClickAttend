@@ -1,7 +1,6 @@
 may_be_use.py
 .env
 server/.caenv
-server/requirements.txt
 frontend/node_modules
 __pycache__/
 migrations/
