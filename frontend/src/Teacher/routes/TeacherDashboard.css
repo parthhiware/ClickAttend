@@ -1,0 +1,103 @@
+.teacher-dashboard-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+  grid-template-areas:
+    "sidebar navbar"
+    "sidebar content";
+}
+
+.teacher-dashboard-layout > .teacher-sidebar {
+  grid-area: sidebar;
+}
+
+.teacher-dashboard-layout > .teacher-navbar {
+  grid-area: navbar;
+  min-width: 0;
+  height: 60px;
+  padding: 0 24px;
+}
+
+.teacher-dashboard-layout > .teacher-dashboard-content {
+  grid-area: content;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+}
+
+.teacher-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease-in-out;
+}
+
+.teacher-sidebar.open {
+  transform: translateX(0);
+}
+
+.teacher-sidebar-header {
+  height: 60px;
+}
+
+.teacher-sidebar-login-btn {
+  border: 1.5px solid #000000;
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.teacher-sidebar-login-btn:hover {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #ffffff;
+}
+
+.teacher-sidebar-toggle {
+  height: 60px;
+  width: 54px;
+  z-index: 1040;
+}
+
+.teacher-sidebar-backdrop {
+  z-index: 1045;
+}
+
+.teacher-sheet {
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  .teacher-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .teacher-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "navbar"
+      "content";
+  }
+
+  .teacher-dashboard-layout > .teacher-sidebar {
+    grid-area: unset;
+  }
+
+  .teacher-dashboard-layout > .teacher-navbar {
+    padding-left: 58px;
+    padding-right: 16px;
+  }
+
+  .teacher-dashboard-layout > .teacher-dashboard-content {
+    padding: 16px;
+  }
+}

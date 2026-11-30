@@ -12,28 +12,9 @@ import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import Alert from '@mui/material/Alert';
 import { visuallyHidden } from '@mui/utils';
-
-function createData(id, prn, studentName, present) {
-  return {
-    id,
-    prn,
-    studentName,
-    present,
-  };
-}
-
-const rows = [
-  createData(1, 'PRN001', 'Aarav Sharma', false),
-  createData(2, 'PRN002', 'Diya Patil', false),
-  createData(3, 'PRN003', 'Rohan Kulkarni', false),
-  createData(4, 'PRN004', 'Ananya Deshmukh', false),
-  createData(5, 'PRN005', 'Vikram Joshi', false),
-  createData(6, 'PRN006', 'Sneha Nair', false),
-  createData(7, 'PRN007', 'Karan Mehta', false),
-  createData(8, 'PRN008', 'Pooja Verma', false),
-  createData(9, 'PRN009', 'Siddharth Rao', false),
-];
+import client from '../../utils/client';
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -129,11 +110,31 @@ EnhancedTableHead.propTypes = {
   orderBy: PropTypes.string.isRequired,
 };
 
-export default function VerticalScrollDemo({ onMoreClick }) {
+export default function VerticalScrollDemo({
+  onMoreClick,
+  rows: tableRows = null,
+  attendanceContext,
+}) {
   const [order, setOrder] = React.useState('asc');
   const [orderBy, setOrderBy] = React.useState('prn');
-  const [selected, setSelected] = React.useState([]);
-  const [isEditing, setIsEditing] = React.useState(true);
+  const initialSelected = React.useMemo(
+    () => (tableRows ?? []).filter((row) => row.present).map((row) => row.id),
+    [tableRows],
+  );
+  const [selection, setSelection] = React.useState({
+    rows: tableRows,
+    ids: initialSelected,
+  });
+  const selected =
+    selection.rows === tableRows ? selection.ids : initialSelected;
+  const [editingState, setEditingState] = React.useState({
+    rows: tableRows,
+    isEditing: true,
+  });
+  const isEditing =
+    editingState.rows === tableRows ? editingState.isEditing : true;
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState('');
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -143,9 +144,16 @@ export default function VerticalScrollDemo({ onMoreClick }) {
 
   const handleToggleRow = (id) => {
     if (!isEditing) return;
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setSelection((previous) => {
+      const currentIds =
+        previous.rows === tableRows ? previous.ids : initialSelected;
+      return {
+        rows: tableRows,
+        ids: currentIds.includes(id)
+          ? currentIds.filter((item) => item !== id)
+          : [...currentIds, id],
+      };
+    });
   };
 
   const handleMoreButtonClick = (event, row) => {
@@ -155,13 +163,50 @@ export default function VerticalScrollDemo({ onMoreClick }) {
     }
   };
 
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError('');
+
+    try {
+      await client.patch('dashboard/teacher/mark_student_attendance', {
+        presenty: tableRows.map((row) => ({
+          date: attendanceContext.date,
+          department_id: attendanceContext.departmentId,
+          subject_id: attendanceContext.subjectId,
+          student_id: row.id,
+          status: selected.includes(row.id) ? 'P' : 'A',
+        })),
+      });
+      setEditingState({ rows: tableRows, isEditing: false });
+    } catch (error) {
+      const responseMessage =
+        error.response?.data?.detail || error.response?.data?.error;
+      setSaveError(
+        typeof responseMessage === 'string'
+          ? responseMessage
+          : error.message || 'Unable to save attendance.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const sortedRows = React.useMemo(
-    () => [...rows].sort(getComparator(order, orderBy)),
-    [order, orderBy],
+    () => [...(tableRows ?? [])].sort(getComparator(order, orderBy)),
+    [tableRows, order, orderBy],
   );
+
+  if (tableRows === null) {
+    return (
+      <Box sx={{ width: '100%', py: 4, textAlign: 'center' }}>
+        Please select department, subject and date.
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ width: '100%' }}>
+      {saveError && <Alert severity="error" sx={{ mb: 2 }}>{saveError}</Alert>}
       <Paper
         sx={{
           width: '100%',
@@ -323,7 +368,8 @@ export default function VerticalScrollDemo({ onMoreClick }) {
           </Box>
           <Button
             variant="outlined"
-            onClick={() => setIsEditing(false)}
+            onClick={handleSave}
+            disabled={isSaving || !isEditing || !attendanceContext}
             sx={{
               border: '1.5px solid #dee2e6',
               borderRadius: '12px',
@@ -333,7 +379,7 @@ export default function VerticalScrollDemo({ onMoreClick }) {
               textTransform: 'lowercase',
             }}
           >
-            save
+            {isSaving ? 'saving...' : 'save'}
           </Button>
         </Box>
       </Box>
