@@ -57,7 +57,7 @@ export default function Edit({
       if (onUpdate) {
         onUpdate(updatedStudent);
       } else {
-        navigate("/teacher/more", {
+        navigate("/teacher/sheet/more", {
           state: {
             student: updatedStudent,
             department: state?.department,

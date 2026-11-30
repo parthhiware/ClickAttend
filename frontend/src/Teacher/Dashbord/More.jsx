@@ -190,7 +190,7 @@ export default function More({ student, department, subject, onClose }) {
         >
           <UpdateButton
             onClick={() =>
-              navigate("/teacher/edit", {
+            navigate("/teacher/sheet/edit", {
                 state: {
                   student: studentDetails,
                   department,

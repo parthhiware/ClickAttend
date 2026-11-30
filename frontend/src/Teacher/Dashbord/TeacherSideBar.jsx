@@ -61,7 +61,7 @@ export default function TeacherSideBar() {
             <li className="nav-item border-bottom">
               <NavLink
                 className="nav-link"
-                to="/teacher"
+                to="/teacher/sheet"
                 onClick={() => setIsOpen(false)}
               >
                 Attendance

@@ -9,9 +9,9 @@ export default function DeptSubRoute() {
   return (
     <Routes>
       <Route index element={<DeptSubButton />} />
-      <Route path ="map" element={<AddDeptSub />} />
-      <Route path ="add_dept" element={<AddDepartment />} />
-      <Route path ="add_sub" element={<AddSubject />} />
+      <Route path="map" element={<AddDeptSub />} />
+      <Route path="add_dept" element={<AddDepartment />} />
+      <Route path="add_sub" element={<AddSubject />} />
     </Routes>
   );
 }

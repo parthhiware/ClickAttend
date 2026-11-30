@@ -21,6 +21,8 @@ export default function DeptSubButton() {
         >
           Add Department
         </Button>
+        <br />
+        <br />
         <Button
           variant="contained"
           onClick={() => navigate("/management/dept-subject/add_sub")}
@@ -28,6 +30,8 @@ export default function DeptSubButton() {
         >
           Add Subject
         </Button>
+        <br />
+        <br />
         <Button
           variant="contained"
           onClick={() => navigate("/management/dept-subject/map")}

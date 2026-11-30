@@ -50,9 +50,8 @@
   max-width: 430px;
   padding: 35px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 2px solid #0000002f;
   border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
 .auth-card h1 {
@@ -102,7 +101,6 @@
 
 .input-group input:focus {
   border-color: #387ed1;
-  box-shadow: 0 0 0 3px rgba(56, 126, 209, 0.1);
 }
 
 /* =========================
