@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import { Box, Button, IconButton, Typography } from "@mui/material";
-import Edit from "./Edit";
-
-const DEFAULT_STUDENT = {
-  prn: "PRN001",
-  studentName: "Uday Hiwarkar",
-  attendance: 78,
-};
+import { useNavigate } from "react-router-dom";
+import { Alert, Box, Button, IconButton, Typography } from "@mui/material";
+import client from "../../utils/client";
 
 const detailBoxSx = {
   border: "1.5px solid #212529",
@@ -48,7 +43,7 @@ function UpdateButton({ onClick }) {
   );
 }
 
-function StudentSummary({ student }) {
+function StudentSummary({ student, attendancePercentage }) {
   return (
     <Box
       sx={{
@@ -60,32 +55,93 @@ function StudentSummary({ student }) {
       }}
     >
       <Box sx={detailBoxSx}>
-        <Typography>PRN: {student.prn}</Typography>
+        <Typography>Student ID: {student.id ?? ""}</Typography>
       </Box>
       <Box sx={detailBoxSx}>
-        <Typography>Name: {student.studentName}</Typography>
+        <Typography>PRN: {student.prn ?? ""}</Typography>
       </Box>
       <Box sx={detailBoxSx}>
-        <Typography>Attendance%: {student.attendance ?? 0}%</Typography>
+        <Typography>Name: {student.studentName ?? student.name ?? ""}</Typography>
+      </Box>
+      <Box sx={detailBoxSx}>
+        <Typography>
+          Attendance%:{" "}
+          {attendancePercentage === null
+            ? "--"
+            : `${attendancePercentage.toFixed(2)}%`}
+        </Typography>
       </Box>
     </Box>
   );
 }
 
-export default function More({ student = DEFAULT_STUDENT, onClose, onUpdate }) {
-  const [studentDetails, setStudentDetails] = useState(student || DEFAULT_STUDENT);
-  const [isEditing, setIsEditing] = useState(false);
+export default function More({ student, department, subject, onClose }) {
+  const navigate = useNavigate();
+  const studentId = student?.id;
+  const [studentDetails, setStudentDetails] = useState(student || {});
+  const [attendancePercentage, setAttendancePercentage] = useState(null);
+  const [isLoadingAttendance, setIsLoadingAttendance] = useState(false);
+  const [attendanceError, setAttendanceError] = useState("");
 
   useEffect(() => {
-    setStudentDetails(student || DEFAULT_STUDENT);
-    setIsEditing(false);
+    setStudentDetails(student || {});
   }, [student]);
 
-  const handleUpdate = (updatedStudent) => {
-    setStudentDetails(updatedStudent);
-    setIsEditing(false);
-    onUpdate?.(updatedStudent);
-  };
+  useEffect(() => {
+    let isCurrent = true;
+
+    const loadAttendance = async () => {
+      if (!studentId || !department || !subject) {
+        setAttendancePercentage(null);
+        setIsLoadingAttendance(false);
+        setAttendanceError("Student, department, and subject are required.");
+        return;
+      }
+
+      setIsLoadingAttendance(true);
+      setAttendancePercentage(null);
+      setAttendanceError("");
+
+      try {
+        const { data } = await client.get("dashboard/teacher/student_details", {
+          params: {
+            student_id: studentId,
+            department,
+            subject,
+          },
+        });
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid attendance data received from the server.");
+        }
+
+        const presentCount = data.filter((status) => status === "P").length;
+        const percentage = data.length ? (presentCount / data.length) * 100 : 0;
+        if (isCurrent) {
+          setAttendancePercentage(percentage);
+        }
+      } catch (error) {
+        if (isCurrent) {
+          const responseMessage =
+            error.response?.data?.detail || error.response?.data?.error;
+          setAttendanceError(
+            typeof responseMessage === "string"
+              ? responseMessage
+              : error.message || "Unable to load attendance.",
+          );
+        }
+      } finally {
+        if (isCurrent) {
+          setIsLoadingAttendance(false);
+        }
+      }
+    };
+
+    loadAttendance();
+    return () => {
+      isCurrent = false;
+    };
+  }, [studentId, department, subject]);
 
   return (
     <Box
@@ -110,29 +166,40 @@ export default function More({ student = DEFAULT_STUDENT, onClose, onUpdate }) {
             borderRight: "1.5px solid #212529",
           }}
         >
-          {isEditing ? (
-            <Edit
-              student={studentDetails}
-              onCancel={() => setIsEditing(false)}
-              onUpdate={handleUpdate}
-            />
-          ) : (
-            <StudentSummary student={studentDetails} />
+          {attendanceError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {attendanceError}
+            </Alert>
           )}
+          {isLoadingAttendance && (
+            <Typography sx={{ mb: 2 }}>Loading attendance...</Typography>
+          )}
+          <StudentSummary
+            student={studentDetails}
+            attendancePercentage={attendancePercentage}
+          />
         </Box>
 
-        {!isEditing && (
-          <Box
-            sx={{
-              width: 160,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <UpdateButton onClick={() => setIsEditing(true)} />
-          </Box>
-        )}
+        <Box
+          sx={{
+            width: 160,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <UpdateButton
+            onClick={() =>
+              navigate("/teacher/edit", {
+                state: {
+                  student: studentDetails,
+                  department,
+                  subject,
+                },
+              })
+            }
+          />
+        </Box>
       </Box>
     </Box>
   );
