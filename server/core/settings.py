@@ -44,9 +44,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+
     "database",
     "apps.user",
     "apps.dashboard",
+
+    "corsheaders",
     "rest_framework",
     'rest_framework_simplejwt',
     "rest_framework_simplejwt.token_blacklist",
@@ -71,13 +74,14 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-# AUTH_USER_MODEL = "apps.User"
-
-# CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]   # react origin
-# CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]   # react origin
+CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
+    "corsheaders.middleware.CorsMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
