@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 import bcrypt
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -6,10 +8,20 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User
 from django.conf import settings
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework.permissions import AllowAny
 
 class LoginAPIView(APIView):
 
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
     def post(self, request):
+
+        if not isinstance(request.data, Mapping):
+            return Response(
+                {"error": "Request body must be an object"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         email = request.data.get("email")
         password = request.data.get("password")
@@ -20,14 +32,24 @@ class LoginAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        if not isinstance(email, str) or not isinstance(password, str): # insted of using seariliser, we are checking the type of email and password directly
+            return Response(
+                {"error": "Email and password must be strings"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         try:
             user = User.objects.get(email=email)
-            print(user.password)
 
         except User.DoesNotExist:
             return Response(
                 {"error": "Invalid email or password"},
                 status=status.HTTP_401_UNAUTHORIZED
+            )
+        except User.MultipleObjectsReturned:
+            return Response(
+                {"error": "Duplicate email"},
+                status=status.HTTP_400_BAD_REQUEST
             )
 
         try:

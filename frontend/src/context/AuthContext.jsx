@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
 
   const handleSignin = async (email, password) => {
     try {
-      const { data: userData } = await client.post("/user/auth/login", {
+      const { data: userData } = await client.post("/user/auth/login/", {
         email,
         password,
       });
@@ -36,11 +36,16 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error(
         "Login failed:",
-        error.response?.data?.message || error.message,
+        error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message,
       );
       return {
         success: false,
-        message: error.response?.data?.message || "Login failed",
+        message:
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          "Login failed",
       };
     }
   };

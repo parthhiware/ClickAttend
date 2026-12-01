@@ -9,6 +9,7 @@ function LoginBox() {
     email: "",
     password: "",
   });
+  const [loginError, setLoginError] = useState("");
 
   const handleOnChange = (e) => {
     const { name, value } = e.target;
@@ -19,10 +20,14 @@ function LoginBox() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoginError("");
     const { email, password } = formData;
-    handleSignin(email, password);
+    const result = await handleSignin(email, password);
+    if (result?.success === false) {
+      setLoginError(result.message);
+    }
   };
 
   return (
@@ -67,6 +72,12 @@ function LoginBox() {
                   onChange={handleOnChange}
                 />
               </div>
+
+              {loginError && (
+                <p className="login-error" role="alert">
+                  {loginError}
+                </p>
+              )}
 
               {/* Submit */}
               <button
