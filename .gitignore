@@ -4,3 +4,4 @@ server/.caenv
 frontend/node_modules
 __pycache__/
 migrations/
+password/

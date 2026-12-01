@@ -103,6 +103,12 @@
   border-color: #387ed1;
 }
 
+.login-error {
+  margin: 0 0 10px;
+  color: #c62828;
+  font-size: 14px;
+}
+
 /* =========================
    BUTTON
 ========================= */
