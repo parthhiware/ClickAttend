@@ -2,17 +2,18 @@ import React, { useState } from "react";
 import { useOutlet } from "react-router-dom";
 import Search from "./Search";
 import VerticalScrollDemo from "./Table";
+import More from "./More";
 
 export default function TeahcerSheet({
   department,
   subjects,
   isLoadingTeacherData,
   teacherDataError,
-  onMoreClick,
 }) {
   const outlet = useOutlet();
   const [students, setStudents] = useState(null);
   const [attendanceContext, setAttendanceContext] = useState(null);
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
   const handleSearchResults = (results, context) => {
     setStudents(
@@ -21,10 +22,23 @@ export default function TeahcerSheet({
         id: student.student_id ?? student.id,
         prn: student.roll_no ?? student.prn ?? "",
         studentName: student.name ?? student.studentName ?? "",
-        present: student.attendance === "P",
+        present:
+          typeof student.attendance === "string" &&
+          student.attendance.trim().toUpperCase() === "P",
       })),
     );
     setAttendanceContext(context);
+  };
+
+  const handleStudentUpdate = (updatedStudent) => {
+    setStudents((currentStudents) =>
+      currentStudents?.map((student) =>
+        student.id === updatedStudent.id
+          ? { ...student, ...updatedStudent }
+          : student,
+      ) ?? null,
+    );
+    setSelectedStudent(updatedStudent);
   };
 
   return (
@@ -37,11 +51,24 @@ export default function TeahcerSheet({
         onSearchClick={handleSearchResults}
       />
       {outlet || (
-        <VerticalScrollDemo
-          onMoreClick={(row) => onMoreClick?.(row, attendanceContext)}
-          rows={students}
-          attendanceContext={attendanceContext}
-        />
+        <>
+          <div style={{ display: selectedStudent ? "none" : "block" }}>
+            <VerticalScrollDemo
+              onMoreClick={setSelectedStudent}
+              rows={students}
+              attendanceContext={attendanceContext}
+            />
+          </div>
+          {selectedStudent && (
+            <More
+              student={selectedStudent}
+              department={attendanceContext?.department}
+              subject={attendanceContext?.subject}
+              onClose={() => setSelectedStudent(null)}
+              onStudentUpdate={handleStudentUpdate}
+            />
+          )}
+        </>
       )}
     </div>
   );

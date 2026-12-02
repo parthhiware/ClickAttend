@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from database.models import Student, DepartmentSubject, StudentSubject, AttendanceRecord, AttendanceSession
 
-class StudentAttendanceSerializer(serializers.ModelSerializer):
+class StudentAttendanceSerializer(serializers.Serializer):
     
     student_id = serializers.IntegerField()
     name = serializers.CharField()
@@ -59,6 +59,10 @@ class AttendanceRecordSerializer(serializers.ModelSerializer):
     department_id = serializers.IntegerField(write_only=True)
     subject_id = serializers.IntegerField(write_only=True)
     date = serializers.DateField(write_only=True)
+    student_id = serializers.PrimaryKeyRelatedField(
+        queryset=Student.objects.all(),
+        source="student",
+    )
 
     class Meta:
         model = AttendanceRecord

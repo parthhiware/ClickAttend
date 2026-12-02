@@ -1,7 +1,6 @@
 import { createContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import client from "../utils/client";
-import { setAccessToken } from "../utils/client";
+import client, { setAccessToken } from "../utils/client";
 
 export const AuthContext = createContext();
 
@@ -54,10 +53,17 @@ export const AuthProvider = ({ children }) => {
     try {
       await client.post("user/auth/logout/");
     } catch (error) {
+      console.error(
+        "Logout request failed:",
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message,
+      );
     } finally {
       setAccessToken(null);
-      setUser(null);
-      navigate("/login");
+      setUserData(null);
+      setIsAuthenticated(false);
+      navigate("/login", { replace: true });
     }
   };
   return (

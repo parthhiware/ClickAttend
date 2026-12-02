@@ -88,7 +88,6 @@ function TeacherLayout() {
 }
 
 function TeacherSheetRoute() {
-  const navigate = useNavigate();
   const { department, subjects, isLoadingTeacherData, teacherDataError } =
     useOutletContext();
 
@@ -98,15 +97,6 @@ function TeacherSheetRoute() {
       subjects={subjects}
       isLoadingTeacherData={isLoadingTeacherData}
       teacherDataError={teacherDataError}
-      onMoreClick={(row, attendanceContext) =>
-        navigate("/teacher/sheet/more", {
-          state: {
-            student: row,
-            department: attendanceContext?.department,
-            subject: attendanceContext?.subject,
-          },
-        })
-      }
     />
   );
 }

@@ -11,7 +11,6 @@ import TableSortLabel from '@mui/material/TableSortLabel';
 import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
 import Alert from '@mui/material/Alert';
 import { visuallyHidden } from '@mui/utils';
 import client from '../../utils/client';
@@ -168,7 +167,7 @@ export default function VerticalScrollDemo({
     setSaveError('');
 
     try {
-      await client.patch('dashboard/teacher/mark_student_attendance', {
+      await client.post('dashboard/teacher/mark_student_attendance', {
         presenty: tableRows.map((row) => ({
           date: attendanceContext.date,
           department_id: attendanceContext.departmentId,
@@ -289,50 +288,12 @@ export default function VerticalScrollDemo({
                         borderBottom: isLastRow ? 'none' : '1.5px solid #dee2e6',
                       }}
                     >
-                      <IconButton
-                        aria-label={`more options for ${row.studentName}`}
+                      <Button
+                        variant="outlined"
                         onClick={(e) => handleMoreButtonClick(e, row)}
-                        sx={{
-                          border: '1.5px solid #212529',
-                          borderRadius: '10px',
-                          px: 1.5,
-                          py: 0.5,
-                          gap: 0.6,
-                          color: '#212529',
-                          backgroundColor: '#ffffff',
-                          '&:hover': {
-                            backgroundColor: '#f8f9fa',
-                          },
-                        }}
                       >
-                        <Box
-                          component="span"
-                          sx={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: '50%',
-                            backgroundColor: 'currentColor',
-                          }}
-                        />
-                        <Box
-                          component="span"
-                          sx={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: '50%',
-                            backgroundColor: 'currentColor',
-                          }}
-                        />
-                        <Box
-                          component="span"
-                          sx={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: '50%',
-                            backgroundColor: 'currentColor',
-                          }}
-                        />
-                      </IconButton>
+                        View more...
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );

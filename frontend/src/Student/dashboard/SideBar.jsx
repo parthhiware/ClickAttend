@@ -1,6 +1,7 @@
 // SideBar.jsx
 import React, { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
+import Logout from "../../auth/Logout";
 import "./SideBar.css";
 
 function SideBar() {
@@ -76,12 +77,7 @@ function SideBar() {
         </div>
 
         <div className="p-3">
-          <button
-            type="button"
-            className="sidebar-login-btn btn w-100 d-flex align-items-center justify-content-center gap-2 rounded-3"
-          >
-            <span>user login</span>
-          </button>
+          <Logout />
         </div>
       </aside>
     </>
