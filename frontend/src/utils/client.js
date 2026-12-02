@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "http://127.0.0.1:8000/";
+const BASE_URL = "http://localhost:8000/";
 
 const client = axios.create({
     baseURL: BASE_URL,
@@ -60,7 +60,7 @@ client.interceptors.response.use(
             originalRequest &&
             !originalRequest._retry &&
             !originalRequest.url.includes("user/auth/login/") &&
-            !originalRequest.url.includes("auth/refresh/")
+            !originalRequest.url.includes("refresh_token/")
         ) {
             originalRequest._retry = true;
 
@@ -77,7 +77,7 @@ client.interceptors.response.use(
 
             } catch (refreshError) {
                 setAccessToken(null);
-
+                // console.error("Token refresh failed:", refreshError);
                 window.location.href = "/login";
 
                 return Promise.reject(refreshError);

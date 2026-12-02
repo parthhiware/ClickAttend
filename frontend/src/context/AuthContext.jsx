@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import client, { setAccessToken } from "../utils/client";
 
@@ -7,7 +7,42 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [userData, setUserData] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        // Get a new access token using refresh_token cookie
+        const { data: tokenData } = await client.post(
+          "/user/auth/refresh_token/",
+        );
+
+        if (!tokenData.access_token || !tokenData.user?.role) {
+          throw new Error("Refresh response is missing session user data");
+        }
+
+        setAccessToken(tokenData.access_token);
+        setUserData(tokenData.user);
+        setIsAuthenticated(true);
+      } catch (error) {
+        setAccessToken(null);
+        setUserData(null);
+        setIsAuthenticated(false);
+        if (error.response?.status !== 401) {
+          console.error(
+            "Session restoration failed:",
+            error.response?.data?.error || error.message,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
 
   const handleSignin = async (email, password) => {
     try {
@@ -31,7 +66,6 @@ export const AuthProvider = ({ children }) => {
         }
       }
       return userData;
-
     } catch (error) {
       console.error(
         "Login failed:",
@@ -73,6 +107,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated,
         handleSignin,
         handleLogout,
+        loading,
       }}
     >
       {children}
