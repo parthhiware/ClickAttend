@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/material";
 import client from "../../utils/client";
+import Edit from "./Edit";
 
 const detailBoxSx = {
   border: "1.5px solid #212529",
@@ -55,9 +55,6 @@ function StudentSummary({ student, attendancePercentage }) {
       }}
     >
       <Box sx={detailBoxSx}>
-        <Typography>Student ID: {student.id ?? ""}</Typography>
-      </Box>
-      <Box sx={detailBoxSx}>
         <Typography>PRN: {student.prn ?? ""}</Typography>
       </Box>
       <Box sx={detailBoxSx}>
@@ -75,13 +72,19 @@ function StudentSummary({ student, attendancePercentage }) {
   );
 }
 
-export default function More({ student, department, subject, onClose }) {
-  const navigate = useNavigate();
+export default function More({
+  student,
+  department,
+  subject,
+  onClose,
+  onStudentUpdate,
+}) {
   const studentId = student?.id;
   const [studentDetails, setStudentDetails] = useState(student || {});
   const [attendancePercentage, setAttendancePercentage] = useState(null);
   const [isLoadingAttendance, setIsLoadingAttendance] = useState(false);
   const [attendanceError, setAttendanceError] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     setStudentDetails(student || {});
@@ -163,43 +166,47 @@ export default function More({ student, department, subject, onClose }) {
           sx={{
             flex: 1,
             p: 4,
-            borderRight: "1.5px solid #212529",
+            borderRight: isEditing ? "none" : "1.5px solid #212529",
           }}
         >
-          {attendanceError && (
+          {!isEditing && attendanceError && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {attendanceError}
             </Alert>
           )}
-          {isLoadingAttendance && (
+          {!isEditing && isLoadingAttendance && (
             <Typography sx={{ mb: 2 }}>Loading attendance...</Typography>
           )}
-          <StudentSummary
-            student={studentDetails}
-            attendancePercentage={attendancePercentage}
-          />
+          {isEditing ? (
+            <Edit
+              student={studentDetails}
+              onCancel={() => setIsEditing(false)}
+              onUpdate={(updatedStudent) => {
+                setStudentDetails(updatedStudent);
+                setIsEditing(false);
+                onStudentUpdate?.(updatedStudent);
+              }}
+            />
+          ) : (
+            <StudentSummary
+              student={studentDetails}
+              attendancePercentage={attendancePercentage}
+            />
+          )}
         </Box>
 
-        <Box
-          sx={{
-            width: 160,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <UpdateButton
-            onClick={() =>
-            navigate("/teacher/sheet/edit", {
-                state: {
-                  student: studentDetails,
-                  department,
-                  subject,
-                },
-              })
-            }
-          />
-        </Box>
+        {!isEditing && (
+          <Box
+            sx={{
+              width: 160,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <UpdateButton onClick={() => setIsEditing(true)} />
+          </Box>
+        )}
       </Box>
     </Box>
   );

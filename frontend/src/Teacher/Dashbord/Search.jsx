@@ -104,7 +104,7 @@ export default function Search({
     const date = selectedDate ? moment(selectedDate).format('YYYY-MM-DD') : '';
 
     if (!department || !subject || !date) {
-      setSearchError('Select a department, subject, and date before searching.');
+      setSearchError('Select a department, subject, and date before searching');
       return;
     }
 

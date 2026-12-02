@@ -25,7 +25,7 @@ from ..serializers.teacher import (
 # from ..serializers.management import StudentRegisterSerializer
 
 from apps.user.authentication import IsTeacher
-
+# from rest_framework.permissions import AllowAny
 
 class StudentsManagingAPIView(APIView):
 
@@ -90,7 +90,7 @@ class StudentsManagingAPIView(APIView):
             studentsubject__department_subject=department_subject_id
         ).prefetch_related(
             Prefetch(
-                "attendancerecord",
+                "attendancerecord_set",
                 queryset=AttendanceRecord.objects.filter(session=session),
                 to_attr="today_attendance",
             )
@@ -163,7 +163,7 @@ class StudentsAttendanceMarkingAPIView(APIView):
 
     permission_classes = [IsTeacher]
     
-    def patch(self, request):
+    def post(self, request):
         presenty = request.data.get("presenty")
 
         if not isinstance(presenty, list):

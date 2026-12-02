@@ -1,5 +1,6 @@
 import React from "react";
 import { NavLink, Link, Outlet } from "react-router-dom";
+import Logout from "../../auth/Logout";
 
 function Navbar() {
   return (
@@ -39,16 +40,7 @@ function Navbar() {
         </div>
 
         <div className="p-3">
-          <button
-            type="button"
-            className="btn w-100 d-flex align-items-center justify-content-center gap-2 rounded-3"
-            style={{
-              border: "1.5px solid black",
-              color: "red",
-            }}
-          >
-            <span>user login</span>
-          </button>
+          <Logout />
         </div>
       </aside>
 

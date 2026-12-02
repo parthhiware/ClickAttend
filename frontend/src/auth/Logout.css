@@ -1,0 +1,11 @@
+.sidebar-logout-btn {
+  border: 1.5px solid #2125295d;
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.sidebar-logout-btn:hover {
+  border-color: #dc3546b1;
+  background-color: #dc3546b1;
+  color: #ffffff;
+}
