@@ -1,10 +1,20 @@
 ## ClickAttend - College attendance management system
 ```
-Work in progress......
+Purpose: It's just build to take my collage attendance system from maual work of:
+1. Carry attendance sheet with us daily
+2. Calculating attendance percentage of students
+3. Sending reports to students
+4. Maintaining attendance sheets records
+5. Submitting those attendance sheets to management
+and to make it more easy in daily bussy schedule of collage lectures,
+I dicided to build this application so teachers would focus better on student performance.
+
+Time and efforts it save: 
+1. efforts - you will never go to carry paper sheet with you, you always have it in your mobile
+   time - it takes 20% lesstime to make clicks than to mark with pen on paper
 ```
 
-# Must ask question -
-ask to sir, that how can we build a application without any prior knowledge of technology used to build it and main thing is form scratch without vibe code it and if it is possible then explain  how and what exactly we need to do.
+To start application: 
 
 
 Data to test the application -
