@@ -1,0 +1,38 @@
+.management-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease-in-out;
+}
+
+.management-sidebar.open {
+  transform: translateX(0);
+}
+
+@media (min-width: 768px) {
+  .management-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: none;
+  }
+}
+
+.management-sidebar-toggle {
+  height: 60px;
+  width: 54px;
+  z-index: 1040;
+}
+
+.management-sidebar-backdrop {
+  z-index: 1045;
+}
+
+.management-sidebar-header {
+  height: 60px;
+}

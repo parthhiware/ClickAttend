@@ -6,6 +6,7 @@ import moment from 'moment';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
@@ -46,13 +47,24 @@ const MyDatePicker = ({ input = {}, meta = {} }) => {
   };
 
   return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', margin: '8px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        minWidth: 0,
+        width: '100%',
+      }}
+    >
+      <label htmlFor="search-date">Date</label>
       <DatePicker
+        id="search-date"
         selected={selectedDate}
         onChange={handleDateChange}
         dateFormat="yyyy-MM-dd"
         placeholderText="Pick the Date"
         className="form-control form-control-sm"
+        style={{ boxSizing: 'border-box', width: '100%' }}
       />
 
       {touched && error && <span className="error">{error}</span>}
@@ -153,30 +165,43 @@ export default function Search({
     <div className="d-flex flex-column gap-2 w-100">
       {teacherDataError && <Alert severity="error">{teacherDataError}</Alert>}
       {searchError && <Alert severity="error">{searchError}</Alert>}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
-        <div
-          style={{
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: 'stretch',
+          gap: 1.5,
+          width: '100%',
+          minWidth: 0,
+        }}
+      >
+        <Box
+          sx={{
             flex: 1,
+            minWidth: 0,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '8px',
-            flexWrap: 'wrap',
+            flexDirection: 'column',
+            gap: 2,
             border: '1.5px solid #dee2e6',
             borderRadius: '12px',
-            padding: '12px 16px',
+            p: 2,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+                md: 'repeat(3, minmax(0, 1fr))',
+              },
               alignItems: 'center',
-              gap: '8px',
-              flexWrap: 'wrap',
+              gap: 1.5,
+              width: '100%',
             }}
           >
             {/* Department */}
-            <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+            <FormControl sx={{ m: 0, minWidth: 0, width: '100%' }} size="small">
               <InputLabel id="department-label">Department</InputLabel>
               <Select
                 labelId="department-label"
@@ -197,7 +222,7 @@ export default function Search({
             </FormControl>
 
             {/* Subject */}
-            <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+            <FormControl sx={{ m: 0, minWidth: 0, width: '100%' }} size="small">
               <InputLabel id="subject-label">Subject</InputLabel>
               <Select
                 labelId="subject-label"
@@ -228,43 +253,45 @@ export default function Search({
                 onChange: (date) => setSelectedDate(date),
               }}
             />
-          </div>
+          </Box>
 
           {/* Search Button */}
           <Button
             variant="outlined"
             onClick={handleSearch}
             disabled={isSearching || isLoadingTeacherData}
-            sx={{ fontWeight: 500 }}
+            sx={{
+              alignSelf: { xs: 'stretch', sm: 'flex-end' },
+              width: { xs: '100%', sm: 'auto' },
+              fontWeight: 500,
+            }}
           >
             {isSearching ? 'Searching...' : 'Search'}
           </Button>
-        </div>
+        </Box>
 
         {/* Freeze and Print */}
-        <div
-          style={{
+        <Box
+          sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
             border: '1.5px solid #dee2e6',
             borderRadius: '12px',
-            padding: '12px 16px',
+            p: 2,
+            width: { xs: '100%', md: 'auto' },
             flexShrink: 0,
           }}
         >
-          <div className="d-flex gap-2">
-            <Button
-              variant="outlined"
-              sx={{ borderRadius: '8px', boxShadow: 'none' }}
-              onClick={() => onPrintClick?.({ department, subject })}
-              disabled={!department || !subject || isLoadingTeacherData}
-            >
-              PRINT
-            </Button>
-          </div>
-        </div>
-      </div>
+          <Button
+            variant="outlined"
+            sx={{ width: '100%', borderRadius: '8px', boxShadow: 'none' }}
+            onClick={() => onPrintClick?.({ department, subject })}
+            disabled={!department || !subject || isLoadingTeacherData}
+          >
+            PRINT
+          </Button>
+        </Box>
+      </Box>
     </div>
   );
 }
