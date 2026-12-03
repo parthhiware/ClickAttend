@@ -84,32 +84,53 @@ class TeacherRegisterSerializer(serializers.ModelSerializer):
         department_name = validated_data.pop('department_name')
         subject_names = validated_data.pop('subject_names')
 
+        try:
+            department = Department.objects.get(name=department_name)
+        except Department.DoesNotExist:
+            raise serializers.ValidationError({
+                "department_name": "Department not found"
+            })
+
+        department_subjects = list(
+            DepartmentSubject.objects.filter(
+                department=department,
+                subject__name__in=subject_names,
+            ).select_related("subject")
+        )
+        mapped_subject_names = {
+            department_subject.subject.name
+            for department_subject in department_subjects
+        }
+        # may not needed, can be removed if not required
+        missing_subject_names = set(subject_names) - mapped_subject_names
+        if missing_subject_names:
+            raise serializers.ValidationError({
+                "subject_names": (
+                    "Subjects not mapped to this department: "
+                    f"{sorted(missing_subject_names)}"
+                )
+            })
+
         raw_password = validated_data['password'].encode('utf-8')
         hashed_password = bcrypt.hashpw(raw_password, bcrypt.gensalt()).decode('utf-8')
         validated_data['password'] = hashed_password
 
         user = User.objects.create(**validated_data)
 
-        department_id = Department.objects.get( name = department_name)
-        subjects = Subject.objects.filter(subject_names__in=subject_names)
-        subject_ids = list(subjects.values_list("id", flat=True))
-
-        department_subject_ids = list(DepartmentSubject.objects.filter(subject_id__in=subject_ids).values_list("id", flat=True))
-        
         teacher = Teacher.objects.create(
             name=name,
             user=user,
-            department_id=department_id
+            department=department,
         )
 
-        teacher_id=teacher.id
-        mappings = [TeacherSubject(
-            teacher_id=teacher_id,
-            department_subject=mapping_id
-        )
-        for mapping_id in department_subject_ids
+        mappings = [
+            TeacherSubject(
+                teacher=teacher,
+                department_subject=department_subject,
+            )
+            for department_subject in department_subjects
         ]
-        StudentSubject.objects.bulk_create(mappings )
+        TeacherSubject.objects.bulk_create(mappings)
 
         return teacher
 
@@ -172,12 +193,12 @@ class StudentUpadateSerializer(serializers.Serializer):
             department_subjects = list(
                 DepartmentSubject.objects.filter(
                     department=department,
-                    subject__subject_names__in=subject_names
+                    subject__name__in=subject_names
                 ).select_related("subject")
             )
 
             found_names = {
-                ds.subject.subject_names
+                ds.subject.name
                 for ds in department_subjects
             }
 
@@ -291,12 +312,12 @@ class TeacherUpadateSerializer(serializers.Serializer):
             department_subjects = list(
                 DepartmentSubject.objects.filter(
                     department=department,
-                    subject__subject_names__in=subject_names
+                    subject__name__in=subject_names
                 ).select_related("subject")
             )
 
             found_names = {
-                ds.subject.subject_names
+                ds.subject.name
                 for ds in department_subjects
             }
 

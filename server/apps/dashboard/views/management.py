@@ -1,7 +1,7 @@
 from server.apps.dashboard.serializers import student, teacher
 
 from ..serializers.management import StudentRegisterSerializer, TeacherRegisterSerializer, StudentUpadateSerializer, TeacherUpadateSerializer
-from database.models import Student, Teacher, Department, Subject, DepartmentSubject
+from database.models import Student, Teacher, Department, Subject, DepartmentSubject, TeacherSubject
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -46,12 +46,17 @@ class UsersManagingAPIView(APIView):
 
                 departments = list(Department.objects.values("id", "name"))
                 subjects = list(Subject.objects.values("id", "name"))
+                teacher_subject_names = list(
+                    TeacherSubject.objects.filter(teacher=teacher)
+                    .values_list("department_subject__subject__name", flat=True)
+                    .distinct()
+                )
                 return Response({
                     "teacher_id": teacher.id,
                     "name": teacher.name,
                     "email": teacher.user.email,
                     "department_name": teacher.department.name,
-                    "subject_names": subjects,
+                    "subject_names": teacher_subject_names,
                     "departments": departments,
                     "subjects": subjects
                 }, status=status.HTTP_200_OK)          
@@ -245,6 +250,10 @@ class DepartmentSubjectLinkAPIView(APIView):
                 )
 
         DepartmentSubject.objects.bulk_create(department_subject_objects)
+        return Response(
+            {"message": "Subjects mapped successfully."},
+            status=status.HTTP_201_CREATED,
+        )
 
 class AddDepartmentAndSubjectsAPIView(APIView):
 

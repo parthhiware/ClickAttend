@@ -35,6 +35,15 @@ function LoginBox() {
       <div className="hero-content">
         
         <div className="auth-section">
+          <div className="auth-brand">
+              <img
+                src="/favicon.png"
+                alt="ClickAttend logo"
+                className="rounded-3 flex-shrink-0"
+                style={{ width: "40px", height: "28px", objectFit: "contain" }}
+              />
+              <span className="fw-bold fs-5 text-dark">ClickAttend</span>
+            </div>
           <div className="auth-card">
             <h1>Login</h1>
 
