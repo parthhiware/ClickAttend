@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useOutlet } from "react-router-dom";
 import Search from "./Search";
+import Print from "./Print";
 import VerticalScrollDemo from "./Table";
 import More from "./More";
 
@@ -13,7 +14,9 @@ export default function TeahcerSheet({
   const outlet = useOutlet();
   const [students, setStudents] = useState(null);
   const [attendanceContext, setAttendanceContext] = useState(null);
+  const [reportContext, setReportContext] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [showPrint, setShowPrint] = useState(false);
 
   const handleSearchResults = (results, context) => {
     setStudents(
@@ -49,15 +52,27 @@ export default function TeahcerSheet({
         isLoadingTeacherData={isLoadingTeacherData}
         teacherDataError={teacherDataError}
         onSearchClick={handleSearchResults}
+        onPrintClick={(context) => {
+          setReportContext(context);
+          setSelectedStudent(null);
+          setShowPrint(true);
+        }}
       />
       {outlet || (
         <>
           <div style={{ display: selectedStudent ? "none" : "block" }}>
-            <VerticalScrollDemo
-              onMoreClick={setSelectedStudent}
-              rows={students}
-              attendanceContext={attendanceContext}
-            />
+            {showPrint ? (
+              <Print
+                reportContext={reportContext}
+                onBack={() => setShowPrint(false)}
+              />
+            ) : (
+              <VerticalScrollDemo
+                onMoreClick={setSelectedStudent}
+                rows={students}
+                attendanceContext={attendanceContext}
+              />
+            )}
           </div>
           {selectedStudent && (
             <More
