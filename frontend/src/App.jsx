@@ -28,11 +28,6 @@ function App() {
           <Route path="/" element={<Navigate to="/login" replace />} />
 
           <Route path="*" element={<PageNotFound />} />
-          
-          {/* <Route path="/student" element={<StudentDashboard />} />
-          <Route path="/teacher/*" element={<TeacherDashboard />} />
-          <Route path="/management/*" element={<ManagementDashboard />} /> */}
-
         </Routes>
       </AuthProvider>
     </BrowserRouter>

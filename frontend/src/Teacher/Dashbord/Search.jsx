@@ -77,6 +77,7 @@ export default function Search({
   isLoadingTeacherData = false,
   teacherDataError = '',
   onSearchClick,
+  onPrintClick,
 }) {
   const [department, setDepartment] = useState('');
   const [subject, setSubject] = useState('');
@@ -256,6 +257,8 @@ export default function Search({
             <Button
               variant="outlined"
               sx={{ borderRadius: '8px', boxShadow: 'none' }}
+              onClick={() => onPrintClick?.({ department, subject })}
+              disabled={!department || !subject || isLoadingTeacherData}
             >
               PRINT
             </Button>
