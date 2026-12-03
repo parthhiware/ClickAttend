@@ -11,13 +11,14 @@ function Navbar() {
         style={{ width: "220px" }}
       >
         <div>
-          <div
-            className="p-3 border-bottom d-flex align-items-center"
-            style={{ height: "60px" }}
-          >
-            <Link className="navbar-brand fw-bold m-0" to="/">
-              ClickAttend
-            </Link>
+          <div className="px-3 py-3 border-bottom d-flex align-items-center gap-2 bg-light">
+            <img
+              src="/favicon.png"
+              alt="ClickAttend logo"
+              className="rounded-3 flex-shrink-0"
+              style={{ width: "40px", height: "28px", objectFit: "contain" }}
+            />
+            <span className="fw-bold fs-5 text-dark">ClickAttend</span>
           </div>
 
           <ul className="nav flex-column p-2 gap-1">

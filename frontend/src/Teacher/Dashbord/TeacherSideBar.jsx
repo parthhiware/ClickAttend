@@ -42,13 +42,17 @@ export default function TeacherSideBar() {
       >
         <div>
           <div className="teacher-sidebar-header p-3 border-bottom d-flex align-items-center justify-content-between">
-            <Link
-              className="navbar-brand fw-bold m-0"
-              to="/"
-              onClick={() => setIsOpen(false)}
-            >
-              ClickAttend
-            </Link>
+            
+              <div className="px-3 py-3 border-bottom d-flex align-items-center gap-2 bg-light">
+            <img
+              src="/favicon.png"
+              alt="ClickAttend logo"
+              className="rounded-3 flex-shrink-0"
+              style={{ width: "40px", height: "28px", objectFit: "contain" }}
+            />
+            <span className="fw-bold fs-5 text-dark">ClickAttend</span>
+          </div>
+            
 
             <button
               type="button"
