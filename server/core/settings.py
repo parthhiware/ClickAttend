@@ -41,6 +41,14 @@ SECRET_KEY = os.getenv('PROD_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true')
 
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -91,8 +99,14 @@ CORS_ALLOWED_ORIGINS = [
     os.getenv("FRONTEND_URL")
 ] if os.getenv("FRONTEND_URL") else []   # frontend origin
 CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = [
+    os.getenv("FRONTEND_URL")
+] if os.getenv("FRONTEND_URL") else []
 
 MIDDLEWARE = [
+
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     "django.middleware.security.SecurityMiddleware",
 
     "corsheaders.middleware.CorsMiddleware",
@@ -136,11 +150,11 @@ DATABASES = {
         'PASSWORD': os.getenv("DB_PASSWORD"),
         'HOST': os.getenv("DB_HOST"),
         'PORT': os.getenv("DB_PORT", "4000"),
-        # 'OPTIONS': {                         # remove this if you are in development and not using SSL for database connection
-        #     'ssl': {'ca': certifi.where()},
-        #     'ssl_verify_cert': True,
-        #     'ssl_verify_identity': True,
-        # }
+        'OPTIONS': {                         # remove this if you are in development and not using SSL for database connection
+            'ssl': {'ca': certifi.where()},
+            'ssl_verify_cert': True,
+            'ssl_verify_identity': True,
+        }
     },
 }
 
@@ -179,7 +193,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # Email
