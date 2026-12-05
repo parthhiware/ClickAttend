@@ -93,7 +93,7 @@ class LoginAPIView(APIView):
             value=str(refresh),
             httponly=True,
             secure=not settings.DEBUG,
-            samesite="Lax",
+            samesite="None",
             max_age=int(refresh_lifetime.total_seconds())
         )
 
