@@ -15,19 +15,33 @@ import sys
 from pathlib import Path
 from datetime import timedelta
 import os
+import certifi
+import pymysql
 from dotenv import load_dotenv
+
+pymysql.install_as_MySQLdb()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+SERVER_DIR = BASE_DIR / "server"
+
 sys.path.append(str(BASE_DIR))
 
-load_dotenv(BASE_DIR / '.env')
+load_dotenv(SERVER_DIR / ".env.production")
+
+# ENV = os.getenv("DJANGO_ENV", "development")
+
+# if ENV == "production":
+#     load_dotenv(BASE_DIR / '.env.production')
+# else:
+#     load_dotenv(BASE_DIR / '.env.development')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('PORD_SECRET_KEY')
+SECRET_KEY = os.getenv('PROD_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true')
@@ -74,7 +88,7 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]   # react origin
+CORS_ALLOWED_ORIGINS = [os.getenv("FRONTEND_URL")]   # react origin
 CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
@@ -114,14 +128,19 @@ WSGI_APPLICATION = "core.wsgi.application"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "3306"),
-    }
+    'default': {
+        'ENGINE': os.getenv("DB_ENGINE"),
+        'NAME': os.getenv("DB_NAME"),
+        'USER': os.getenv("DB_USER"),
+        'PASSWORD': os.getenv("DB_PASSWORD"),
+        'HOST': os.getenv("DB_HOST"),
+        'PORT': os.getenv("DB_PORT", "4000"),
+        'OPTIONS': {
+            'ssl': {'ca': certifi.where()},
+            'ssl_verify_cert': True,
+            'ssl_verify_identity': True,
+        }
+    },
 }
 
 
