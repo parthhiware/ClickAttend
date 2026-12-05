@@ -8,3 +8,4 @@ django-tidb~=6.0.0
 certifi
 gunicorn
 whitenoise
+bcrypt
