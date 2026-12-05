@@ -53,12 +53,13 @@
   margin-bottom: 14px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   color: #333333;
 }
 
 .auth-brand span {
-  font-size: 30px;
+  font-size: 42px;
   font-weight: 700;
 }
 

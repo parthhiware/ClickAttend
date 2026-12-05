@@ -56,7 +56,7 @@ const MyDatePicker = ({ input = {}, meta = {} }) => {
         width: '100%',
       }}
     >
-      <label htmlFor="search-date">Date</label>
+      
       <DatePicker
         id="search-date"
         selected={selectedDate}

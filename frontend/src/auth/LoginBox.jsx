@@ -40,9 +40,9 @@ function LoginBox() {
                 src="/favicon.png"
                 alt="ClickAttend logo"
                 className="rounded-3 flex-shrink-0"
-                style={{ width: "40px", height: "28px", objectFit: "contain" }}
+                style={{ width: "52px", height: "36px", objectFit: "contain" }}
               />
-              <span className="fw-bold fs-5 text-dark">ClickAttend</span>
+              <span className="fw-medium text-dark">ClickAttend</span>
             </div>
           <div className="auth-card">
             <h1>Login</h1>
