@@ -31,3 +31,8 @@ By automating these tasks, teachers can save valuable time during busy lecture s
 - **Database:** MySQL 
 
 ---
+
+teacher1@clickattend.com
+tech@123
+student1@clickattend.com
+std@123
