@@ -27,15 +27,10 @@ SERVER_DIR = BASE_DIR / "server"
 
 sys.path.append(str(BASE_DIR))
 
-load_dotenv(SERVER_DIR / ".env.production")
+ENV = os.getenv("DJANGO_ENV", "development")
 
-# ENV = os.getenv("DJANGO_ENV", "development")
-
-# if ENV == "production":
-#     load_dotenv(BASE_DIR / '.env.production')
-# else:
-#     load_dotenv(BASE_DIR / '.env.development')
-
+if ENV == "development":
+    load_dotenv(SERVER_DIR / ".env.development")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -46,7 +41,11 @@ SECRET_KEY = os.getenv('PROD_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    os.getenv("ALLOWED_HOSTS"),
+]
 
 
 # Application definition
@@ -88,7 +87,9 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-CORS_ALLOWED_ORIGINS = [os.getenv("FRONTEND_URL")]   # react origin
+CORS_ALLOWED_ORIGINS = [
+    os.getenv("FRONTEND_URL")
+] if os.getenv("FRONTEND_URL") else []   # frontend origin
 CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
@@ -135,11 +136,11 @@ DATABASES = {
         'PASSWORD': os.getenv("DB_PASSWORD"),
         'HOST': os.getenv("DB_HOST"),
         'PORT': os.getenv("DB_PORT", "4000"),
-        'OPTIONS': {
-            'ssl': {'ca': certifi.where()},
-            'ssl_verify_cert': True,
-            'ssl_verify_identity': True,
-        }
+        # 'OPTIONS': {                         # remove this if you are in development and not using SSL for database connection
+        #     'ssl': {'ca': certifi.where()},
+        #     'ssl_verify_cert': True,
+        #     'ssl_verify_identity': True,
+        # }
     },
 }
 
