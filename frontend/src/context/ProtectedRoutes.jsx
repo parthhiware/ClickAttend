@@ -3,26 +3,55 @@ import { Navigate, Outlet } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 const dashboardRoutes = {
-  student: "/student",
-  teacher: "/teacher",
-  management: "/management",
+  STUDENT: "/student",
+  TEACHER: "/teacher",
+  MANAGEMENT: "/management",
 };
 
-export default function ProtectedRoute({ allowedRoles }) {
+export function GuestRoute() {
   const { userData, isAuthenticated, loading } = useContext(AuthContext);
 
-  if (loading) { // imp to check if the session restoration is still in progress otherwise it will redirect to login page even if the user is logged in
+  if (loading) {
     return <div>Restoring session...</div>;
   }
 
-  // User is not logged in
+  if (isAuthenticated) {
+    return (
+      <Navigate
+        to={dashboardRoutes[userData?.role] || "/login"}
+        replace
+      />
+    );
+  }
+
+  return <Outlet />;
+}
+
+export default function ProtectedRoute({
+  allowedRoles,
+  redirectToDashboard = false,
+}) {
+  const { userData, isAuthenticated, loading } = useContext(AuthContext);
+
+  if (loading) {
+    return <div>Restoring session...</div>;
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  // User is logged in but doesn't have permission
-  if (!allowedRoles.includes(userData.role)) {
-    return <Navigate to={dashboardRoutes[userData.role] || "/login"} replace />;
+  if (redirectToDashboard) {
+    return (
+      <Navigate
+        to={dashboardRoutes[userData?.role] || "/login"}
+        replace
+      />
+    );
+  }
+
+  if (!allowedRoles.includes(userData?.role)) {
+    return <Navigate to={dashboardRoutes[userData?.role] || "/login"} replace />;
   }
 
   return <Outlet />;

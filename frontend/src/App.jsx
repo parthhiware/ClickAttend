@@ -1,9 +1,9 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import StudentDashboard from "./Student/dashboard/StudentDashboard";
 import TeacherDashboard from "./Teacher/routes/TeacherDashboard";
 import ManagementDashboard from "./Management/routes/ManagementDashboard";
 import { AuthProvider } from "./context/AuthContext";
-import ProtectedRoute from "./context/ProtectedRoutes";
+import ProtectedRoute, { GuestRoute } from "./context/ProtectedRoutes";
 import PageNotFound from "./PageNotFound";
 import AuthPage from "./auth/AuthPage";
 
@@ -12,7 +12,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={<AuthPage />} />
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<AuthPage />} />
+          </Route>
           <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
             <Route path="/student" element={<StudentDashboard />} />
           </Route>
@@ -25,7 +27,9 @@ function App() {
             <Route path="/management/*" element={<ManagementDashboard />} />
           </Route>
 
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route element={<ProtectedRoute redirectToDashboard />}>
+            <Route path="/" element={<></>} />
+          </Route>
 
           <Route path="*" element={<PageNotFound />} />
         </Routes>
