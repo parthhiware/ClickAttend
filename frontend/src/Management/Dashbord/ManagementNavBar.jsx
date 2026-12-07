@@ -2,6 +2,7 @@ import React from "react";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import Button from "@mui/material/Button";
 import { useNavigate } from "react-router-dom";
+import Logout from "../../auth/Logout";
 import "./ManagementNavBar.css";
 
 function NavBar() {
@@ -18,6 +19,9 @@ function NavBar() {
         Back
       </Button>
       <h4 className="management-navbar-title m-0">Display Board</h4>
+      <div className="ms-auto">
+        <Logout />
+      </div>
     </nav>
   );
 }

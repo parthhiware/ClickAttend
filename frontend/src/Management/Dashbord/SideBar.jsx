@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import Logout from "../../auth/Logout";
 import "./SideBar.css";
 
 function SideBar() {
@@ -90,10 +89,6 @@ function SideBar() {
               </NavLink>
             </li>
           </ul>
-        </div>
-
-        <div className="p-3">
-          <Logout />
         </div>
       </aside>
     </>

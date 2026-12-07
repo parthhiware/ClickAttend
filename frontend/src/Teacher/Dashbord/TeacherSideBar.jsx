@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import Logout from "../../auth/Logout";
 
 export default function TeacherSideBar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,10 +72,6 @@ export default function TeacherSideBar() {
               </NavLink>
             </li>
           </ul>
-        </div>
-
-        <div className="p-3">
-          <Logout />
         </div>
       </aside>
     </>
