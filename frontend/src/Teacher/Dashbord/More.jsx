@@ -4,7 +4,10 @@ import client from "../../utils/client";
 import Edit from "./Edit";
 
 const detailBoxSx = {
-  border: "1.5px solid #212529",
+  width: "100%",
+  maxWidth: 360,
+  mx: "auto",
+  border: "1px solid #dee2e6",
   borderRadius: "14px",
   px: 3,
   py: 1.5,
@@ -51,7 +54,7 @@ function StudentSummary({ student, attendancePercentage }) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        gap: 2.5,
+        gap: 4,
       }}
     >
       <Box sx={detailBoxSx}>
@@ -149,7 +152,7 @@ export default function More({
   return (
     <Box
       sx={{
-        minHeight: "60vh",
+        minHeight: "30vh",
         width: "100%",
         bgcolor: "#fff",
         border: "2px solid #0000002f",
@@ -166,7 +169,7 @@ export default function More({
           sx={{
             flex: 1,
             p: 4,
-            borderRight: isEditing ? "none" : "1.5px solid #212529",
+            borderRight: isEditing ? "none" : "1.5px solid #21252923",
           }}
         >
           {!isEditing && attendanceError && (
@@ -195,7 +198,7 @@ export default function More({
           )}
         </Box>
 
-        {!isEditing && (
+        {/* {!isEditing && (
           <Box
             sx={{
               width: 160,
@@ -206,7 +209,7 @@ export default function More({
           >
             <UpdateButton onClick={() => setIsEditing(true)} />
           </Box>
-        )}
+        )} */}
       </Box>
     </Box>
   );

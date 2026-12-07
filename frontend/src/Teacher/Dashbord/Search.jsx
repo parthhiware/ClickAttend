@@ -61,7 +61,7 @@ const MyDatePicker = ({ input = {}, meta = {} }) => {
         id="search-date"
         selected={selectedDate}
         onChange={handleDateChange}
-        dateFormat="yyyy-MM-dd"
+        dateFormat="dd-MM-yyyy"
         placeholderText="Pick the Date"
         className="form-control form-control-sm"
         style={{ boxSizing: 'border-box', width: '100%' }}
