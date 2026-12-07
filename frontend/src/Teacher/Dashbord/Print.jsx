@@ -120,7 +120,7 @@ export default function Print({ reportContext, onBack }) {
             startDate={fromDate}
             endDate={toDate}
             maxDate={toDate || undefined}
-            dateFormat="yyyy-MM-dd"
+            dateFormat="dd-MM-yyyy"
             placeholderText="Select start date"
             className="form-control"
           />
@@ -135,7 +135,7 @@ export default function Print({ reportContext, onBack }) {
             startDate={fromDate}
             endDate={toDate}
             minDate={fromDate || undefined}
-            dateFormat="yyyy-MM-dd"
+            dateFormat="dd-MM-yyyy"
             placeholderText="Select end date"
             className="form-control"
           />

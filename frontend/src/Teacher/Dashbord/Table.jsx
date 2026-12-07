@@ -12,6 +12,9 @@ import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
 import { visuallyHidden } from '@mui/utils';
 import client from '../../utils/client';
 
@@ -55,7 +58,16 @@ const headCells = [
 ];
 
 function EnhancedTableHead(props) {
-  const { order, orderBy, onRequestSort } = props;
+  const {
+    order,
+    orderBy,
+    onRequestSort,
+    onSelectAll,
+    allSelected,
+    someSelected,
+    isEditing,
+    hasRows,
+  } = props;
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
@@ -78,23 +90,54 @@ function EnhancedTableHead(props) {
                 fontWeight: 700,
               }}
             >
-              {headCell.sortable ? (
-                <TableSortLabel
-                  active={orderBy === headCell.id}
-                  direction={orderBy === headCell.id ? order : 'asc'}
-                  onClick={createSortHandler(headCell.id)}
-                  sx={{ fontWeight: 700 }}
-                >
-                  {headCell.label}
-                  {orderBy === headCell.id ? (
-                    <Box component="span" sx={visuallyHidden}>
-                      {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
-                    </Box>
-                  ) : null}
-                </TableSortLabel>
-              ) : (
-                headCell.label
-              )}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {headCell.sortable ? (
+                  <TableSortLabel
+                    active={orderBy === headCell.id}
+                    direction={orderBy === headCell.id ? order : 'asc'}
+                    onClick={createSortHandler(headCell.id)}
+                    sx={{ fontWeight: 700 }}
+                  >
+                    {headCell.label}
+                    {orderBy === headCell.id ? (
+                      <Box component="span" sx={visuallyHidden}>
+                        {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                      </Box>
+                    ) : null}
+                  </TableSortLabel>
+                ) : (
+                  headCell.label
+                )}
+                {headCell.id === 'present' && (
+                  <Box
+                    component="label"
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      ml: 1,
+                    }}
+                  >
+                    <Checkbox
+                      size="small"
+                      checked={allSelected}
+                      indeterminate={someSelected}
+                      disabled={!isEditing || !hasRows}
+                      onClick={(event) => event.stopPropagation()}
+                      onChange={onSelectAll}
+                      slotProps={{
+                        input: { 'aria-label': 'Select all attendance' },
+                      }}
+                    />
+                    <Box component="span">All</Box>
+                  </Box>
+                )}
+              </Box>
             </TableCell>
           );
         })}
@@ -105,8 +148,13 @@ function EnhancedTableHead(props) {
 
 EnhancedTableHead.propTypes = {
   onRequestSort: PropTypes.func.isRequired,
+  onSelectAll: PropTypes.func.isRequired,
   order: PropTypes.oneOf(['asc', 'desc']).isRequired,
   orderBy: PropTypes.string.isRequired,
+  allSelected: PropTypes.bool.isRequired,
+  someSelected: PropTypes.bool.isRequired,
+  isEditing: PropTypes.bool.isRequired,
+  hasRows: PropTypes.bool.isRequired,
 };
 
 export default function VerticalScrollDemo({
@@ -134,6 +182,12 @@ export default function VerticalScrollDemo({
     editingState.rows === tableRows ? editingState.isEditing : true;
   const [isSaving, setIsSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState('');
+  const [isSaveDialogOpen, setIsSaveDialogOpen] = React.useState(false);
+  const allSelected =
+    (tableRows ?? []).length > 0 &&
+    (tableRows ?? []).every((row) => selected.includes(row.id));
+  const someSelected =
+    !allSelected && (tableRows ?? []).some((row) => selected.includes(row.id));
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -152,6 +206,14 @@ export default function VerticalScrollDemo({
           ? currentIds.filter((item) => item !== id)
           : [...currentIds, id],
       };
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (!isEditing) return;
+    setSelection({
+      rows: tableRows,
+      ids: allSelected ? [] : (tableRows ?? []).map((row) => row.id),
     });
   };
 
@@ -188,6 +250,11 @@ export default function VerticalScrollDemo({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleConfirmSave = async () => {
+    setIsSaveDialogOpen(false);
+    await handleSave();
   };
 
   const sortedRows = React.useMemo(
@@ -228,6 +295,11 @@ export default function VerticalScrollDemo({
               order={order}
               orderBy={orderBy}
               onRequestSort={handleRequestSort}
+              onSelectAll={handleSelectAll}
+              allSelected={allSelected}
+              someSelected={someSelected}
+              isEditing={isEditing}
+              hasRows={(tableRows ?? []).length > 0}
             />
             <TableBody>
               {sortedRows.map((row, index) => {
@@ -329,7 +401,7 @@ export default function VerticalScrollDemo({
           </Box>
           <Button
             variant="outlined"
-            onClick={handleSave}
+            onClick={() => setIsSaveDialogOpen(true)}
             disabled={isSaving || !isEditing || !attendanceContext}
             sx={{
               border: '1.5px solid #dee2e6',
@@ -342,6 +414,23 @@ export default function VerticalScrollDemo({
           >
             {isSaving ? 'saving...' : 'save'}
           </Button>
+          <Dialog
+            open={isSaveDialogOpen}
+            onClose={() => setIsSaveDialogOpen(false)}
+            aria-labelledby="save-attendance-dialog-title"
+            aria-describedby="save-attendance-dialog-description"
+            role="alertdialog"
+          >
+            <DialogTitle id="save-attendance-dialog-title">
+              Sure to save the attendance?
+            </DialogTitle>
+            <DialogActions>
+              <Button onClick={() => setIsSaveDialogOpen(false)} autoFocus>
+                No
+              </Button>
+              <Button onClick={handleConfirmSave}>Yes</Button>
+            </DialogActions>
+          </Dialog>
         </Box>
       </Box>
     </Box>

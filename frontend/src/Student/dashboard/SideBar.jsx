@@ -1,7 +1,6 @@
 // SideBar.jsx
 import React, { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-import Logout from "../../auth/Logout";
 import "./SideBar.css";
 
 function SideBar() {
@@ -72,14 +71,10 @@ function SideBar() {
                 to="/student"
                 onClick={() => setIsOpen(false)}
               >
-                Sheet
+                My attendance
               </NavLink>
             </li>
           </ul>
-        </div>
-
-        <div className="p-3">
-          <Logout />
         </div>
       </aside>
     </>

@@ -69,7 +69,7 @@ export default function TeacherSideBar() {
                 to="/teacher/sheet"
                 onClick={() => setIsOpen(false)}
               >
-                Attendance
+                Attendance sheet
               </NavLink>
             </li>
           </ul>

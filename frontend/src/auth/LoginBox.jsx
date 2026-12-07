@@ -93,7 +93,7 @@ function LoginBox() {
                 type="submit"
                 className="auth-button"
               >
-                Login in
+                Login
               </button>
             </form>
           </div>
